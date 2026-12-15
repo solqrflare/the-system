@@ -269,7 +269,7 @@ function end(){
   <p id="ans" style="margin:14px 0 0"></p>
   <p class="close">The streets here are quiet. But people lost their freedom over thoughts they never acted on, and the machine that picked them never had to explain itself. A perfectly safe world sounds ideal right up until you're the one being judged for what you might do.</p>
   <div class="row"><button class="btn" id="again">PLAY AGAIN</button></div>`;
-  $('over').classList.add('on');$('yes').focus();
+  $('over').classList.add('on');$('over').scrollTop=0;$('yes').focus({preventScroll:true});
   $('yes').onclick=()=>$('ans').textContent="Then the streets stay quiet. Just watch what you think on the way home.";
   $('no').onclick=()=>$('ans').textContent="Then you'd rather live with some crime than have your thoughts read. That's the trade most free countries already make.";
   $('again').onclick=()=>{C.forEach(c=>c.bad=Math.random()<c.p);$('over').classList.remove('on');reset();$('log').innerHTML='';addLog('s','NIGHT 1','Your first shift starts. The machine has four people for you tonight.');show();};
@@ -283,7 +283,7 @@ function howTo(first){
   <p>The bars at the top track the town. Safety drops when crimes happen. Trust drops when people get taken away. Freedom drops with every arrest.</p>
   <p>You can press <b>Request audit</b> at any time to ask how the machine makes its scores. Keyboard: A, W and R pick the three choices.</p>
   <div class="row"><button class="btn" id="go">${first?'START SHIFT':'BACK TO WORK'}</button></div>`;
-  $('over').classList.add('on');$('go').focus();$('go').onclick=()=>$('over').classList.remove('on');
+  $('over').classList.add('on');$('over').scrollTop=0;$('go').focus({preventScroll:true});$('go').onclick=()=>$('over').classList.remove('on');
 }
 $('howBtn').onclick=()=>howTo(false);
 function opening(){
