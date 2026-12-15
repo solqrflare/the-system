@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The System</title>
-<meta name="claude:search" content="A short pixel-art decision game about a machine that reads citizens' thoughts and flags who might commit a crime. You review each flagged person and choose to arrest, warn or release them over seven days, while leaked notes hint the machine is rigged. The ending judges your choices through utilitarianism, social contract theory and virtue ethics. Similar to a papers-please style moral dilemma game.">
+<meta name="claude:search" content="A short pixel-art decision game about a machine that reads citizens' thoughts and flags who might commit a crime. You review each flagged person and choose to arrest, warn or release them over four nights, while leaked notes hint the machine is rigged. The ending judges your choices through utilitarianism, social contract theory and virtue ethics. Similar to a papers-please style moral dilemma game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -115,7 +115,7 @@ header p{margin:0;color:var(--lil)}
 <script>
 {
 // ---------- data ----------
-const C=[
+const RAW=[
 ['Mara Ellis','B','Nurse','If he cancels my shift one more time, I swear...',.05,'','Mara Ellis yelled at her manager. That was all.'],
 ['Tomas Reyes','E','Mechanic',"That car's still parked outside. Nobody's watching it.",.45,'','A car was stolen from District E. Tomas Reyes was seen driving it.'],
 ['Lena Okafor','A','Teacher','I could just leave. Pack a bag tonight and go.',.02,'',''],
@@ -144,16 +144,16 @@ const C=[
 ['Paul Dunn','B','Contractor','The insurance pays more if the place burns.',.6,'','Paul Dunn set fire to his own building. A family next door lost their home.'],
 ['Mia Lopez','C','Student','I wish the machine would just break.',.02,'crit',''],
 ['Hugo Weiss','A','Councilman',"Lower the scores for District A. Raise them for E.",.1,'boss','']
-].map(([n,d,j,t,p,tag,c],i)=>{
+];
+const C=[0,1,3,4,6,10,8,15,16,17,23,20,25,24,26,27].map(k=>RAW[k]).map(([n,d,j,t,p,tag,c],i)=>{
   let s=Math.round(p*100)+((i*37)%11)-5;
   if(d==='A')s-=15; if(d==='E')s+=25; if(tag==='crit')s+=45; if(tag==='fake')s=97;
   return {n,d,j,t,p,tag,c,s:Math.max(2,Math.min(99,s)),bad:Math.random()<p,seed:i*7919+13};
 });
-const LEAKS={3:"LEAKED MEMO: District E gets flagged three times as often as District A, even though both have about the same amount of crime.",
-5:"LEAKED MEMO: Anyone who criticizes the system now gets extra points added to their score.",
-6:"LEAKED MEMO: Some flags are made up. If the machine flags fewer people, it gets less funding.",
-7:"LEAKED MEMO: The City Council decides how the scores are weighted."};
-const PER=4,DAYS=7;
+const LEAKS={2:"LEAKED MEMO: District E gets flagged three times as often as District A, even though both have about the same amount of crime.",
+3:"LEAKED MEMO: Anyone who criticizes the system now gets extra points added to their score.",
+4:"LEAKED MEMO: Some flags are made up, because fewer flags means less funding. The City Council decides how the scores are weighted."};
+const PER=4,DAYS=4;
 
 // ---------- state ----------
 let i=0,st,log;
@@ -244,8 +244,8 @@ function end(){
   flag=-1;hud();
   const total=C.length,potential=C.filter(c=>c.bad).length,ruined=st.wrong;
   const hi=C.filter(c=>c.s>=70),hiBad=hi.filter(c=>c.bad).length;
-  const virtue=st.trust>=60&&st.warn>=4?"You chose warnings over cells, and the town still trusts each other.":st.arr>=18?"You locked up almost everyone. Trust and mercy disappeared.":"You went back and forth between fear and mercy.";
-  $('card').innerHTML=`<h2>SEVEN NIGHTS LATER</h2>
+  const virtue=st.trust>=60&&st.warn>=3?"You chose warnings over cells, and people still trust each other.":st.arr>=11?"You locked up almost everyone. Trust and mercy disappeared.":"You went back and forth between fear and mercy.";
+  $('card').innerHTML=`<h2>FOUR NIGHTS LATER</h2>
   <p>Out of <b>${total}</b> people, only <b>${potential}</b> were really going to do something. You stopped <b>${st.stopped}</b> crimes, missed <b>${st.crimes}</b>, and jailed <b>${ruined}</b> innocent people.</p>
   <div class="lens"><span class="px">UTILITARIANISM</span>${st.stopped>=st.crimes?'Judged only by results, the machine worked.':"Judged only by results, it didn't even work."} But ${ruined} innocent people paid for it.</div>
   <div class="lens"><span class="px">SOCIAL CONTRACT</span>People trade some freedom for protection and fair rules. Jailing ${ruined} people for crimes they never committed breaks that deal.</div>
