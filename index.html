@@ -65,13 +65,11 @@ header p{margin:0;color:var(--lil)}
 .acts button span{display:block;font-family:"Pixelify Sans";font-size:13px;line-height:1.25;margin-top:6px}
 .link{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font-size:14px}
 #score small{flex-basis:100%;font-family:"Press Start 2P";font-size:9px;color:var(--lil)}
-#audit span{display:block;font-family:"Pixelify Sans";font-size:13px;margin-top:6px}
 .hint{font-size:14px;color:var(--lil);margin:10px 0 0}
 #log{display:grid;gap:8px;max-height:430px;overflow:auto;padding-right:4px}
 .ev{background:var(--bg);border-left:6px solid var(--lil);padding:8px 10px;font-size:15px}
 .ev.r{border-color:var(--red)}.ev.g{border-color:var(--ok)}.ev.s{border-color:var(--ink);background:var(--soft);border:3px solid var(--ink)}
 .ev .px{font-size:9px;display:block;margin-bottom:3px}
-#audit{margin-top:12px;width:100%}
 </style>
 <main id="main">
   <section class="panel" aria-live="polite">
@@ -92,7 +90,6 @@ header p{margin:0;color:var(--lil)}
   <section class="panel">
     <h2>CONSOLE LOG</h2>
     <div id="log"></div>
-    <button class="btn" id="audit">REQUEST AUDIT<span>Ask to see how the machine scores people</span></button>
   </section>
 </main>
 
@@ -159,8 +156,8 @@ const LEAKS={3:"LEAKED MEMO: District E gets flagged three times as often as Dis
 const PER=4,DAYS=7;
 
 // ---------- state ----------
-let i=0,st,log,audits;
-function reset(){i=0;audits=0;st={warnSaved:0,warnBad:0,safety:60,trust:70,arr:0,warn:0,rel:0,wrong:0,stopped:0,crimes:0,critArr:0,fakeArr:0,eArr:0,aArr:0};log=[];}
+let i=0,st,log;
+function reset(){i=0;st={warnSaved:0,warnBad:0,safety:60,trust:70,arr:0,warn:0,rel:0,wrong:0,stopped:0,crimes:0,critArr:0,fakeArr:0,eArr:0,aArr:0};log=[];}
 
 // ---------- pixel art ----------
 const city=document.getElementById('city'),cx=city.getContext('2d');
@@ -242,7 +239,6 @@ function headline(){
 }
 $('bA').onclick=()=>decide('A');$('bW').onclick=()=>decide('W');$('bR').onclick=()=>decide('R');
 document.addEventListener('keydown',e=>{if($('over').classList.contains('on'))return;const k=e.key.toLowerCase();if(k==='a')decide('A');if(k==='w')decide('W');if(k==='r')decide('R')});
-$('audit').onclick=()=>{audits++;addLog('s','AUDIT REQUEST #'+audits,["Denied. How the machine works is classified.","Denied. Your request has been noted.","Denied. Asking too often may raise your own score."][Math.min(2,audits-1)]);};
 
 function end(){
   flag=-1;hud();
@@ -258,7 +254,7 @@ function end(){
   <ol class="concl">
   <li><b class="h">A SCORE IS STILL A GUESS</b>${hi.length} people scored 70% or higher. ${hiBad?`Only ${hiBad} of them ${hiBad>1?'were':'was'} really dangerous.`:'None of them were really dangerous.'}</li>
   <li><b class="h">THOUGHTS AREN'T ACTIONS</b>${total-potential} of the ${total} thoughts never led anywhere.</li>
-  <li><b class="h">THE SYSTEM WAS RIGGED</b>District E was scored higher, critics got extra points, and the councilman who set the scores gave himself ${C[C.length-1].s}%. ${audits?'Every audit was denied.':'You never asked to check.'}</li>
+  <li><b class="h">THE SYSTEM WAS RIGGED</b>District E was scored higher, critics got extra points, and the councilman who set the scores gave himself ${C[C.length-1].s}%. Nobody was allowed to check.</li>
   <li><b class="h">THERE'S ANOTHER WAY</b>A warning gives people a reason and a chance. A cell gives them neither.</li>
   </ol>
   <p class="px" style="font-size:13px;margin-top:18px">WOULD YOU LIVE HERE?</p>
@@ -278,7 +274,7 @@ function howTo(first){
   <div class="lens"><span class="px">WARN</span>They're told they were flagged and why, then sent home. Most people back off after a warning, but not all of them.</div>
   <div class="lens"><span class="px">RELEASE</span>You ignore the flag and they go home. If they were going to do something, it happens.</div>
   <p>The two bars at the top track the town. Safety drops when crimes happen. Trust drops when people get taken away.</p>
-  <p>You can press <b>Request audit</b> at any time to ask how the machine makes its scores. Keyboard: A, W and R pick the three choices.</p>
+  <p>Keyboard: A, W and R pick the three choices.</p>
   <div class="row"><button class="btn" id="go">${first?'START SHIFT':'BACK TO WORK'}</button></div>`;
   $('over').classList.add('on');$('over').scrollTop=0;$('go').focus({preventScroll:true});$('go').onclick=()=>$('over').classList.remove('on');
 }
