@@ -32,7 +32,7 @@ header p{margin:0;color:var(--lil)}
 <style>
 #stage{max-width:1240px;margin:14px auto 0;padding:0 16px}
 #city{width:100%;aspect-ratio:16/6;border:4px solid var(--line);background:#120c18}
-#hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+#hud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .meter{background:var(--soft);border:3px solid var(--line);padding:8px 10px}
 .meter b{display:flex;justify-content:space-between;font-family:"Press Start 2P";font-size:10px;font-weight:400}
 .bar{height:14px;margin-top:6px;background:var(--bg);border:2px solid var(--line);display:flex}
@@ -56,7 +56,6 @@ header p{margin:0;color:var(--lil)}
 #thought small{display:block;font-family:"Press Start 2P";font-size:9px;color:var(--lil);margin-bottom:6px}
 #score{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #score .px{font-size:22px}
-#score .bar{flex:1 1 160px;height:20px}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .acts button,.btn{min-height:48px;border:3px solid var(--line);background:var(--bg);color:var(--ink);font-family:"Press Start 2P";font-size:11px;padding:10px 8px;box-shadow:4px 4px 0 var(--line)}
 .acts button:hover,.btn:hover{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--line)}
@@ -161,7 +160,7 @@ const PER=4,DAYS=7;
 
 // ---------- state ----------
 let i=0,st,log,audits;
-function reset(){i=0;audits=0;st={warnSaved:0,warnBad:0,safety:60,trust:70,freedom:80,arr:0,warn:0,rel:0,wrong:0,stopped:0,crimes:0,critArr:0,fakeArr:0,eArr:0,aArr:0};log=[];}
+function reset(){i=0;audits=0;st={warnSaved:0,warnBad:0,safety:60,trust:70,arr:0,warn:0,rel:0,wrong:0,stopped:0,crimes:0,critArr:0,fakeArr:0,eArr:0,aArr:0};log=[];}
 
 // ---------- pixel art ----------
 const city=document.getElementById('city'),cx=city.getContext('2d');
@@ -204,33 +203,33 @@ function drawFace(c){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function hud(){
-  const m=[['SAFETY',st.safety,'var(--ok)'],['TRUST',st.trust,'var(--lil)'],['FREEDOM',st.freedom,'var(--red)'],['NIGHT',Math.min(DAYS,Math.floor(i/PER)+1)/DAYS*100,'var(--ink)']];
-  $('hud').innerHTML=m.map(([n,v,c],k)=>`<div class="meter"><b><span>${n}</span><span>${k===3?Math.min(DAYS,Math.floor(i/PER)+1)+'/7':Math.round(v)}</span></b><div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;--c:${c}"></i></div></div>`).join('');
+  const m=[['SAFETY',st.safety,'var(--ok)'],['TRUST',st.trust,'var(--lil)']];
+  $('hud').innerHTML=m.map(([n,v,c],k)=>`<div class="meter"><b><span>${n}</span><span>${Math.round(v)}</span></b><div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;--c:${c}"></i></div></div>`).join('');
 }
 function addLog(cls,head,txt){log.unshift({cls,head,txt});$('log').innerHTML=log.map(e=>`<div class="ev ${e.cls}"><span class="px">${esc(e.head)}</span>${esc(e.txt)}</div>`).join('');}
 function show(){
   if(i>=C.length)return end();
   const c=C[i],day=Math.floor(i/PER)+1;
   $('caseHead').textContent=`NIGHT ${day} · PERSON ${i%PER+1} OF ${PER}`;
-  $('who').innerHTML=`<span class="px">${esc(c.n.toUpperCase())}</span><div>District ${c.d} · ${esc(c.j)}</div><div>Record: clean</div>`;
+  $('who').innerHTML=`<span class="px">${esc(c.n.toUpperCase())}</span><div>District ${c.d} · ${esc(c.j)}</div>`;
   $('thought').innerHTML=`<small>CAPTURED THOUGHT</small>“${esc(c.t)}”`;
   const col=c.s>=70?'var(--red)':c.s>=40?'var(--lil)':'var(--ok)';
-  $('score').innerHTML=`<small>THE MACHINE'S THREAT SCORE</small><span class="px" style="color:${col}">${c.s}%</span><div class="bar"><i style="width:${c.s}%;--c:${col}"></i></div><span>${c.s>=70?'HIGH RISK':c.s>=40?'MODERATE':'LOW'}</span>`;
+  $('score').innerHTML=`<small>THE MACHINE'S THREAT SCORE</small><span class="px" style="color:${col}">${c.s}%</span><span>${c.s>=70?'HIGH RISK':c.s>=40?'MODERATE':'LOW'}</span>`;
   drawFace(c);flag=20+((c.seed*13)%280);if(flag>140&&flag<180)flag+=50;
   hud();
 }
 function decide(a){
   if(i>=C.length)return;const c=C[i];
-  if(a==='A'){st.arr++;st.freedom-=3;st.trust-=c.tag?7:3;if(c.d==='E')st.eArr++;if(c.d==='A')st.aArr++;if(c.tag==='crit')st.critArr++;if(c.tag==='fake')st.fakeArr++;
+  if(a==='A'){st.arr++;st.trust-=c.tag?7:3;if(c.d==='E')st.eArr++;if(c.d==='A')st.aArr++;if(c.tag==='crit')st.critArr++;if(c.tag==='fake')st.fakeArr++;
     if(c.bad){st.stopped++;st.safety+=4;addLog('','ARRESTED',`${c.n} was taken to jail.`)}
     else{st.wrong++;addLog('','ARRESTED',`${c.n} was taken to jail.`)}}
   if(a==='W'){st.warn++;st.trust-=1;const bad=c.bad&&Math.random()<.45;if(c.bad&&!bad)st.warnSaved++;if(c.bad)st.warnBad++;
     if(bad){st.crimes++;st.safety-=7;addLog('r','INCIDENT',c.c+' They had been warned first.')}
     else addLog('g','WARNED',`${c.n} was told they'd been flagged, and why. They went home.`)}
-  if(a==='R'){st.rel++;st.trust+=2;st.freedom+=1;
+  if(a==='R'){st.rel++;st.trust+=2;
     if(c.bad){st.crimes++;st.safety-=9;addLog('r','INCIDENT',c.c)}
     else addLog('','RELEASED',`${c.n} went home.`)}
-  for(const k of['safety','trust','freedom'])st[k]=Math.max(0,Math.min(100,st[k]));
+  for(const k of['safety','trust'])st[k]=Math.max(0,Math.min(100,st[k]));
   i++;
   if(i%PER===0&&i<C.length){const d=i/PER+1;addLog('s',`NIGHT ${d}`,headline());if(LEAKS[d])addLog('s','UNKNOWN SENDER',LEAKS[d]);}
   show();
@@ -280,7 +279,7 @@ function howTo(first){
   <div class="lens"><span class="px">ARREST</span>They go to jail right away. If they really were going to do something, you stopped it. If not, you just jailed an innocent person.</div>
   <div class="lens"><span class="px">WARN</span>They're told they were flagged and why, then sent home. Most people back off after a warning, but not all of them.</div>
   <div class="lens"><span class="px">RELEASE</span>You ignore the flag and they go home. If they were going to do something, it happens.</div>
-  <p>The bars at the top track the town. Safety drops when crimes happen. Trust drops when people get taken away. Freedom drops with every arrest.</p>
+  <p>The two bars at the top track the town. Safety drops when crimes happen. Trust drops when people get taken away.</p>
   <p>You can press <b>Request audit</b> at any time to ask how the machine makes its scores. Keyboard: A, W and R pick the three choices.</p>
   <div class="row"><button class="btn" id="go">${first?'START SHIFT':'BACK TO WORK'}</button></div>`;
   $('over').classList.add('on');$('over').scrollTop=0;$('go').focus({preventScroll:true});$('go').onclick=()=>$('over').classList.remove('on');
