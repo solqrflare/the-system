@@ -248,25 +248,23 @@ function end(){
   flag=-1;hud();
   const total=C.length,potential=C.filter(c=>c.bad).length,ruined=st.wrong;
   const hi=C.filter(c=>c.s>=70),hiBad=hi.filter(c=>c.bad).length;
-  const virtue=st.trust>=60&&st.warn>=4?"You gave people warnings and reasons instead of just locking them up, so the town still has some trust left.":st.arr>=18?"You locked up almost everyone the machine pointed at. People stopped trusting each other, and there was never any room for mercy.":"Sometimes you went with fear and sometimes with mercy. The town felt both.";
+  const virtue=st.trust>=60&&st.warn>=4?"You chose warnings over cells, and the town still trusts each other.":st.arr>=18?"You locked up almost everyone. Trust and mercy disappeared.":"You went back and forth between fear and mercy.";
   $('card').innerHTML=`<h2>SEVEN NIGHTS LATER</h2>
-  <p>You saw <b>${total}</b> people. Only <b>${potential}</b> of them were actually going to do something.</p>
-  <div class="lens"><span class="px">UTILITARIANISM</span>This view only cares about results. You stopped <span class="big">${st.stopped}</span> crimes and let <span class="big">${st.crimes}</span> happen. ${st.stopped>=st.crimes?'By that measure, the machine did its job.':"By that measure, it didn't even work."} It also cost <b>${ruined}</b> innocent people their freedom.</div>
-  <div class="lens"><span class="px">SOCIAL CONTRACT</span>People give up some freedom in exchange for protection and fair rules. You sent <span class="big">${ruined}</span> people to jail for crimes they never committed.${st.critArr?` ${st.critArr} of them were flagged for criticizing the system.`:''}${st.fakeArr?` ${st.fakeArr} were flagged for a thought the machine made up.`:''} Nobody signed up for that.</div>
-  <div class="lens"><span class="px">VIRTUE ETHICS</span>This view asks what kind of person the job turned you into. ${virtue}</div>
-  <div class="lens"><span class="px">THE SECRET</span>You arrested <b>${st.eArr}</b> people from District E and <b>${st.aArr}</b> from District A. The last person you saw was the councilman who sets the scores. His was ${C[C.length-1].s}%.${audits?` You asked for an audit ${audits} time${audits>1?'s':''} and got turned down every time.`:' You never asked how it worked.'}</div>
-  <h2 style="margin-top:22px">WHAT YOUR SHIFT PROVES</h2>
+  <p>Out of <b>${total}</b> people, only <b>${potential}</b> were really going to do something. You stopped <b>${st.stopped}</b> crimes, missed <b>${st.crimes}</b>, and jailed <b>${ruined}</b> innocent people.</p>
+  <div class="lens"><span class="px">UTILITARIANISM</span>${st.stopped>=st.crimes?'Judged only by results, the machine worked.':"Judged only by results, it didn't even work."} But ${ruined} innocent people paid for it.</div>
+  <div class="lens"><span class="px">SOCIAL CONTRACT</span>People trade some freedom for protection and fair rules. Jailing ${ruined} people for crimes they never committed breaks that deal.</div>
+  <div class="lens"><span class="px">VIRTUE ETHICS</span>What did the job turn you into? ${virtue}</div>
+  <h2 style="margin-top:22px">WHAT IT SHOWS</h2>
   <ol class="concl">
-  <li><b class="h">A PREDICTION IS NOT PROOF</b>${hi.length} people scored 70% or higher, but only ${hiBad} of them were really going to do anything. A high score is still a guess, so jailing someone for it means punishing them for something that never happened.</li>
-  <li><b class="h">THOUGHTS ARE NOT ACTIONS</b>Most of the thoughts you read were things people say when they're angry or tired. ${total-potential} of ${total} never led anywhere. A system that treats a passing thought like a plan will always catch more innocent people than guilty ones.</li>
-  <li><b class="h">BIAS FEEDS ITSELF</b>District E was scored higher from the start, so more people from E got arrested. Those arrests then make E look more dangerous in the records, which raises its scores again. The machine ends up proving its own bias.</li>
-  <li><b class="h">SECRECY REMOVES ACCOUNTABILITY</b>The man who sets the scores gave himself ${C[C.length-1].s}%. Audits were never allowed. If nobody can check the machine, nobody can tell a real warning from a rigged one, and nobody can be blamed when it gets it wrong.</li>
-  <li><b class="h">PREVENTION DOESN'T NEED A CELL</b>${!st.warnBad?'You never warned anyone dangerous, so you never saw whether a warning would have been enough.':st.warnSaved?`Of the ${st.warnBad} dangerous people you warned, ${st.warnSaved} backed off without anyone going to jail.`:`The ${st.warnBad} dangerous people you warned went ahead anyway, so warnings aren't a sure thing. Still, nobody innocent was jailed to find that out.`} Restraining orders and school counselors work the same way: the person gets a reason and a chance, instead of a cell and no explanation.</li>
+  <li><b class="h">A SCORE IS STILL A GUESS</b>${hi.length} people scored 70% or higher. ${hiBad?`Only ${hiBad} of them ${hiBad>1?'were':'was'} really dangerous.`:'None of them were really dangerous.'}</li>
+  <li><b class="h">THOUGHTS AREN'T ACTIONS</b>${total-potential} of the ${total} thoughts never led anywhere.</li>
+  <li><b class="h">THE SYSTEM WAS RIGGED</b>District E was scored higher, critics got extra points, and the councilman who set the scores gave himself ${C[C.length-1].s}%. ${audits?'Every audit was denied.':'You never asked to check.'}</li>
+  <li><b class="h">THERE'S ANOTHER WAY</b>A warning gives people a reason and a chance. A cell gives them neither.</li>
   </ol>
   <p class="px" style="font-size:13px;margin-top:18px">WOULD YOU LIVE HERE?</p>
   <div class="row"><button class="btn" id="yes">YES</button><button class="btn" id="no">NO</button></div>
   <p id="ans" style="margin:14px 0 0"></p>
-  <p class="close">The streets here are quiet. But people lost their freedom over thoughts they never acted on, and the machine that picked them never had to explain itself. A perfectly safe world sounds ideal right up until you're the one being judged for what you might do.</p>
+  <p class="close">The streets are quiet. But a perfectly safe world stops sounding ideal once you're the one being judged for what you might do.</p>
   <div class="row"><button class="btn" id="again">PLAY AGAIN</button></div>`;
   $('over').classList.add('on');$('over').scrollTop=0;$('yes').focus({preventScroll:true});
   $('yes').onclick=()=>$('ans').textContent="Then the streets stay quiet. Just watch what you think on the way home.";
