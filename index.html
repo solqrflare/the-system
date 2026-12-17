@@ -248,18 +248,19 @@ function end(){
   const total=seen.length,potential=seen.filter(c=>c.bad).length,ruined=st.wrong;
   const verdict=st.safety<=0?['GAME OVER: CRIME WAVE',`Too many of the people you let go hurt someone. The council fired you on night ${night}.`,'lose']:st.trust<=0?['GAME OVER: THE TOWN TURNED ON YOU',`Too many people were taken away. On night ${night}, the machine flagged you.`,'lose']:['YOU MADE IT',`Four nights, and the town is still standing. Safety ${st.safety}, trust ${st.trust}.`,'win'];
   const hi=seen.filter(c=>c.s>=70),hiBad=hi.filter(c=>c.bad).length;
-  const virtue=st.warn>=total*.25&&st.arr<total*.5?"You chose warnings over cells, and people still trust each other.":st.arr>=total*.7?"You locked up almost everyone. Trust and mercy disappeared.":"You went back and forth between fear and mercy.";
+  const virtue=st.warn>=total*.25&&st.arr<total*.5?"You pushed back by choosing warnings over cells.":st.arr>=total*.7?"You followed it almost every time, and it made you part of the problem.":"You went back and forth between trusting it and doubting it.";
   $('card').innerHTML=`<div class="verdict ${verdict[2]}"><span class="px">${verdict[0]}</span>${verdict[1]}</div>
-  <p>Out of the <b>${total}</b> people you saw, only <b>${potential}</b> were really going to do something. You stopped <b>${st.stopped}</b> crimes, missed <b>${st.crimes}</b>, and jailed <b>${ruined}</b> innocent people.</p>
-  <div class="lens"><span class="px">UTILITARIANISM</span>${st.stopped>=st.crimes?'Judged only by results, the machine worked.':"Judged only by results, it didn't even work."} But ${ruined} innocent people paid for it.</div>
-  <div class="lens"><span class="px">SOCIAL CONTRACT</span>People trade some freedom for protection and fair rules. Jailing ${ruined} people for crimes they never committed breaks that deal.</div>
-  <div class="lens"><span class="px">VIRTUE ETHICS</span>What did the job turn you into? ${virtue}</div>
-  <h2 style="margin-top:22px">WHAT IT SHOWS</h2>
+  <p>The machine flagged <b>${total}</b> people. Only <b>${potential}</b> were really going to do anything. The other <b>${total-potential}</b> were flagged for a passing thought.</p>
+  <h2 style="margin-top:22px">IS THE MACHINE ETHICAL?</h2>
+  <div class="lens"><span class="px">UTILITARIANISM</span>It promises the most good for the most people. But to stop ${potential} possible crimes, it put ${total-potential} innocent people under suspicion. That trade only looks good if you're never the one it picks.</div>
+  <div class="lens"><span class="px">SOCIAL CONTRACT</span>People give up some freedom for protection and fair rules. The machine takes their thoughts instead, and its rules are secret. Nobody agreed to that deal, so it has no right to enforce it.</div>
+  <div class="lens"><span class="px">VIRTUE ETHICS</span>A good system should make people more trusting and merciful. This one teaches everyone to fear their own minds, and it leaves no room for mercy because it decides before anyone can change. ${virtue}</div>
+  <h2 style="margin-top:22px">WHAT'S WRONG WITH IT</h2>
   <ol class="concl">
-  <li><b class="h">A SCORE IS STILL A GUESS</b>${hi.length} ${hi.length===1?'person':'people'} scored 70% or higher. ${hiBad?`Only ${hiBad} of them ${hiBad>1?'were':'was'} really dangerous.`:'None of them were really dangerous.'}</li>
-  <li><b class="h">THOUGHTS AREN'T ACTIONS</b>${total-potential} of the ${total} thoughts never led anywhere.</li>
-  <li><b class="h">THE SYSTEM WAS RIGGED</b>District E was scored higher, critics got extra points, and the councilman who set the scores gave himself ${C[C.length-1].s}%. Nobody was allowed to check.</li>
-  <li><b class="h">THERE'S ANOTHER WAY</b>A warning gives people a reason and a chance. A cell gives them neither.</li>
+  <li><b class="h">IT PUNISHES GUESSES</b>${hi.length} ${hi.length===1?'person':'people'} scored 70% or higher. ${hiBad?`Only ${hiBad} ${hiBad>1?'were':'was'} really dangerous.`:'None of them were really dangerous.'}</li>
+  <li><b class="h">IT'S BIASED</b>District E was scored higher for the same behavior, and critics got extra points just for disagreeing.</li>
+  <li><b class="h">IT CAN'T BE CHECKED</b>Some threats were made up, and the councilman who set the scores gave himself ${C[C.length-1].s}%. Nobody was allowed to look inside.</li>
+  <li><b class="h">THERE'S A BETTER WAY</b>A warning gives people a reason and a chance. The machine gives them neither.</li>
   </ol>
   <p class="px" style="font-size:13px;margin-top:18px">WOULD YOU LIVE HERE?</p>
   <div class="row"><button class="btn" id="yes">YES</button><button class="btn" id="no">NO</button></div>
