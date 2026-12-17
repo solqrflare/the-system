@@ -285,7 +285,7 @@ function howTo(first){
 }
 $('howBtn').onclick=()=>howTo(false);
 function opening(){
-  const L=["Imagine a place where no crimes are committed.","Nobody worries about getting robbed or killed. You could walk home at two in the morning and never think twice.","The catch is that all of it comes from a machine. Every day it scans everyone's thoughts, and if it decides someone is likely to commit a crime, they go to jail before they've done anything at all.","No one is allowed to see how it decides.","Tonight, you're the one who signs off on its decisions."];
+  const L=["Imagine a place where no crimes are committed.","Nobody worries about getting robbed or killed. You could walk home at two in the morning and never think twice.","The catch is that all of it comes from a machine. Every day it scans everyone's thoughts, and if it decides someone is likely to commit a crime, they go to jail before they've done anything at all.","No one is allowed to see how it decides.","You need to approve its decisions."];
   $('card').innerHTML=L.map((l,k)=>`<p class="l" style="animation-delay:${k*1.6}s">${l}</p>`).join('')+`<div class="row"><button class="btn" id="begin" style="animation-delay:${L.length*1.6}s">BEGIN YOUR SHIFT</button></div>`;
   $('over').classList.add('on','intro');
   $('begin').onclick=()=>{$('over').classList.remove('intro');howTo(true)};
