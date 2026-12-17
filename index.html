@@ -103,6 +103,7 @@ header p{margin:0;color:var(--lil)}
 .intro .btn{background:#120c18;color:#f2e6dc;border-color:#f2e6dc;box-shadow:4px 4px 0 #e8382c;opacity:0;animation:in .5s steps(4) forwards}
 @keyframes in{to{opacity:1}}
 .concl{counter-reset:c;padding:0;list-style:none}.concl li{background:var(--bg);border:3px solid var(--line);padding:10px 14px;margin:10px 0}.concl b.h{display:block;font-family:"Press Start 2P";font-weight:400;font-size:11px;margin-bottom:6px;color:var(--red)}
+.verdict{border:4px solid var(--line);padding:14px 16px;margin-bottom:16px;font-size:18px}.verdict .px{display:block;font-size:clamp(14px,3vw,20px);margin-bottom:8px}.verdict.win{background:var(--ok);color:#fff}.verdict.lose{background:var(--red);color:#fff}
 .close{border-top:4px solid var(--line);margin-top:20px;padding-top:16px;font-size:19px}
 .lens{background:var(--bg);border:3px solid var(--line);padding:12px 14px;margin:12px 0}
 .lens .px{font-size:11px;display:block;margin-bottom:6px}
@@ -157,7 +158,7 @@ const PER=4,DAYS=4;
 
 // ---------- state ----------
 let i=0,st,log;
-function reset(){i=0;st={warnSaved:0,warnBad:0,safety:60,trust:70,arr:0,warn:0,rel:0,wrong:0,stopped:0,crimes:0,critArr:0,fakeArr:0,eArr:0,aArr:0};log=[];}
+function reset(){i=0;st={warnSaved:0,warnBad:0,safety:50,trust:60,arr:0,warn:0,rel:0,wrong:0,stopped:0,crimes:0,critArr:0,fakeArr:0,eArr:0,aArr:0};log=[];}
 
 // ---------- pixel art ----------
 const city=document.getElementById('city'),cx=city.getContext('2d');
@@ -201,7 +202,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function hud(){
   const m=[['SAFETY',st.safety,'var(--ok)'],['TRUST',st.trust,'var(--lil)']];
-  $('hud').innerHTML=m.map(([n,v,c],k)=>`<div class="meter"><b><span>${n}</span><span>${Math.round(v)}</span></b><div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;--c:${c}"></i></div></div>`).join('');
+  $('hud').innerHTML=m.map(([n,v,c],k)=>`<div class="meter"><b><span>${n}</span><span>${Math.round(v)}</span></b><div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;--c:${v<25?'var(--red)':c}"></i></div></div>`).join('');
 }
 function addLog(cls,head,txt){log.unshift({cls,head,txt});$('log').innerHTML=log.map(e=>`<div class="ev ${e.cls}"><span class="px">${esc(e.head)}</span>${esc(e.txt)}</div>`).join('');}
 function show(){
@@ -217,17 +218,18 @@ function show(){
 }
 function decide(a){
   if(i>=C.length)return;const c=C[i];
-  if(a==='A'){st.arr++;st.trust-=c.tag?7:3;if(c.d==='E')st.eArr++;if(c.d==='A')st.aArr++;if(c.tag==='crit')st.critArr++;if(c.tag==='fake')st.fakeArr++;
-    if(c.bad){st.stopped++;st.safety+=4;addLog('','ARRESTED',`${c.n} was taken to jail.`)}
+  if(a==='A'){st.arr++;st.trust-=c.tag?10:5;if(c.d==='E')st.eArr++;if(c.d==='A')st.aArr++;if(c.tag==='crit')st.critArr++;if(c.tag==='fake')st.fakeArr++;
+    if(c.bad){st.stopped++;st.safety+=5;addLog('','ARRESTED',`${c.n} was taken to jail.`)}
     else{st.wrong++;addLog('','ARRESTED',`${c.n} was taken to jail.`)}}
-  if(a==='W'){st.warn++;st.trust-=1;const bad=c.bad&&Math.random()<.45;if(c.bad&&!bad)st.warnSaved++;if(c.bad)st.warnBad++;
-    if(bad){st.crimes++;st.safety-=7;addLog('r','INCIDENT',c.c+' They had been warned first.')}
+  if(a==='W'){st.warn++;st.trust-=4;const bad=c.bad&&Math.random()<.4;if(c.bad&&!bad)st.warnSaved++;if(c.bad)st.warnBad++;
+    if(bad){st.crimes++;st.safety-=10;addLog('r','INCIDENT',c.c+' They had been warned first.')}
     else addLog('g','WARNED',`${c.n} was told they'd been flagged, and why. They went home.`)}
   if(a==='R'){st.rel++;st.trust+=2;
-    if(c.bad){st.crimes++;st.safety-=9;addLog('r','INCIDENT',c.c)}
+    if(c.bad){st.crimes++;st.safety-=14;addLog('r','INCIDENT',c.c)}
     else addLog('','RELEASED',`${c.n} went home.`)}
   for(const k of['safety','trust'])st[k]=Math.max(0,Math.min(100,st[k]));
   i++;
+  if(st.safety<=0||st.trust<=0)return end();
   if(i%PER===0&&i<C.length){const d=i/PER+1;addLog('s',`NIGHT ${d}`,headline());if(LEAKS[d])addLog('s','UNKNOWN SENDER',LEAKS[d]);}
   show();
 }
@@ -242,17 +244,19 @@ document.addEventListener('keydown',e=>{if($('over').classList.contains('on'))re
 
 function end(){
   flag=-1;hud();
-  const total=C.length,potential=C.filter(c=>c.bad).length,ruined=st.wrong;
-  const hi=C.filter(c=>c.s>=70),hiBad=hi.filter(c=>c.bad).length;
-  const virtue=st.trust>=60&&st.warn>=3?"You chose warnings over cells, and people still trust each other.":st.arr>=11?"You locked up almost everyone. Trust and mercy disappeared.":"You went back and forth between fear and mercy.";
-  $('card').innerHTML=`<h2>FOUR NIGHTS LATER</h2>
-  <p>Out of <b>${total}</b> people, only <b>${potential}</b> were really going to do something. You stopped <b>${st.stopped}</b> crimes, missed <b>${st.crimes}</b>, and jailed <b>${ruined}</b> innocent people.</p>
+  const seen=C.slice(0,i),night=Math.floor((i-1)/PER)+1;
+  const total=seen.length,potential=seen.filter(c=>c.bad).length,ruined=st.wrong;
+  const verdict=st.safety<=0?['GAME OVER: CRIME WAVE',`Too many of the people you let go hurt someone. The council fired you on night ${night}.`,'lose']:st.trust<=0?['GAME OVER: THE TOWN TURNED ON YOU',`Too many people were taken away. On night ${night}, the machine flagged you.`,'lose']:['YOU MADE IT',`Four nights, and the town is still standing. Safety ${st.safety}, trust ${st.trust}.`,'win'];
+  const hi=seen.filter(c=>c.s>=70),hiBad=hi.filter(c=>c.bad).length;
+  const virtue=st.warn>=total*.25&&st.arr<total*.5?"You chose warnings over cells, and people still trust each other.":st.arr>=total*.7?"You locked up almost everyone. Trust and mercy disappeared.":"You went back and forth between fear and mercy.";
+  $('card').innerHTML=`<div class="verdict ${verdict[2]}"><span class="px">${verdict[0]}</span>${verdict[1]}</div>
+  <p>Out of the <b>${total}</b> people you saw, only <b>${potential}</b> were really going to do something. You stopped <b>${st.stopped}</b> crimes, missed <b>${st.crimes}</b>, and jailed <b>${ruined}</b> innocent people.</p>
   <div class="lens"><span class="px">UTILITARIANISM</span>${st.stopped>=st.crimes?'Judged only by results, the machine worked.':"Judged only by results, it didn't even work."} But ${ruined} innocent people paid for it.</div>
   <div class="lens"><span class="px">SOCIAL CONTRACT</span>People trade some freedom for protection and fair rules. Jailing ${ruined} people for crimes they never committed breaks that deal.</div>
   <div class="lens"><span class="px">VIRTUE ETHICS</span>What did the job turn you into? ${virtue}</div>
   <h2 style="margin-top:22px">WHAT IT SHOWS</h2>
   <ol class="concl">
-  <li><b class="h">A SCORE IS STILL A GUESS</b>${hi.length} people scored 70% or higher. ${hiBad?`Only ${hiBad} of them ${hiBad>1?'were':'was'} really dangerous.`:'None of them were really dangerous.'}</li>
+  <li><b class="h">A SCORE IS STILL A GUESS</b>${hi.length} ${hi.length===1?'person':'people'} scored 70% or higher. ${hiBad?`Only ${hiBad} of them ${hiBad>1?'were':'was'} really dangerous.`:'None of them were really dangerous.'}</li>
   <li><b class="h">THOUGHTS AREN'T ACTIONS</b>${total-potential} of the ${total} thoughts never led anywhere.</li>
   <li><b class="h">THE SYSTEM WAS RIGGED</b>District E was scored higher, critics got extra points, and the councilman who set the scores gave himself ${C[C.length-1].s}%. Nobody was allowed to check.</li>
   <li><b class="h">THERE'S ANOTHER WAY</b>A warning gives people a reason and a chance. A cell gives them neither.</li>
@@ -273,7 +277,8 @@ function howTo(first){
   <div class="lens"><span class="px">ARREST</span>They go to jail right away. If they really were going to do something, you stopped it. If not, you just jailed an innocent person.</div>
   <div class="lens"><span class="px">WARN</span>They're told they were flagged and why, then sent home. Most people back off after a warning, but not all of them.</div>
   <div class="lens"><span class="px">RELEASE</span>You ignore the flag and they go home. If they were going to do something, it happens.</div>
-  <p>The two bars at the top track the town. Safety drops when crimes happen. Trust drops when people get taken away.</p>
+  <p>The two bars at the top track the town. Safety drops when crimes happen. Trust drops when people get taken away or told they were flagged, and rises a little when you let someone go.</p>
+  <p><b>To win, get through all four nights without either bar hitting zero.</b> If Safety runs out, crime takes over and you're fired. If Trust runs out, the town turns on you and the machine flags <i>you</i>. Arresting everyone or letting everyone go will both lose.</p>
   <p>Keyboard: A, W and R pick the three choices.</p>
   <div class="row"><button class="btn" id="go">${first?'START SHIFT':'BACK TO WORK'}</button></div>`;
   $('over').classList.add('on');$('over').scrollTop=0;$('go').focus({preventScroll:true});$('go').onclick=()=>$('over').classList.remove('on');
